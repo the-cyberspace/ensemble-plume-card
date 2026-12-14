@@ -30,13 +30,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Statistics code of the integration (public repository, read only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: the-cyberspace/ha-ensemble-plume
           path: _integration
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: Material Design Icons (only the icons the demo uses are published)
