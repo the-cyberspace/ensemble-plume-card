@@ -7,7 +7,7 @@
  * 3 hours. MIT licence. No third-party code.
  */
 (() => {
-  const EPC_VERSION = "0.2.0";
+  const EPC_VERSION = "0.2.1";
   const TAG = "ensemble-plume-card";
   if (customElements.get(TAG)) return;
 
@@ -351,7 +351,7 @@
     _strip(days, l) {
       return `<div class="strip" style="--epc-strip-n:${days.length}">${days.map((d) => `
         <div class="sday">
-          <div class="wd">${esc(this._fmtDay(d.date, { weekday: "long" }))}</div>
+          <div class="wd" title="${esc(this._fmtDay(d.date, { weekday: "long" }))}"><span class="long">${esc(this._fmtDay(d.date, { weekday: "long" }))}</span><span class="short" aria-hidden="true">${esc(this._fmtDay(d.date, { weekday: "short" }))}</span></div>
           <ha-icon icon="${ICON(d.weather_code)}"></ha-icon>
           <div class="tt"><b>${Math.round(d.tmax)}°</b> <span>${Math.round(d.tmin)}°</span></div>
           <div class="rc" title="${esc(tr(l, "rain_chance"))}">${d.rain_chance}%</div>
@@ -393,8 +393,35 @@
         <div class="note">${esc(tr(l, "df_note"))}</div>`;
     }
 
+    connectedCallback() {
+      const strip = this.shadowRoot && this.shadowRoot.querySelector(".strip");
+      if (strip && this._ro) this._ro.observe(strip);
+    }
+
+    disconnectedCallback() {
+      if (this._ro) this._ro.disconnect();
+    }
+
+    // Day strip: full weekday name, else a smaller font, else the short name; never a cut-off name.
+    _fitStrip(strip) {
+      const cut = () => [...strip.querySelectorAll(".wd")].some((w) => w.scrollWidth > w.clientWidth + 0.5);
+      strip.classList.remove("small", "short");
+      if (!strip.clientWidth || !cut()) return;
+      strip.classList.add("small");
+      if (!cut()) return;
+      strip.classList.remove("small");
+      strip.classList.add("short");
+    }
+
     _wire(st, l) {
       const root = this.shadowRoot;
+      if (this._ro) this._ro.disconnect();
+      const strip = root.querySelector(".strip");
+      if (strip) {
+        if (!this._ro && typeof ResizeObserver !== "undefined") this._ro = new ResizeObserver((es) => es.forEach((e) => this._fitStrip(e.target)));
+        if (this._ro) this._ro.observe(strip);
+        this._fitStrip(strip);
+      }
       root.querySelectorAll(".tabs button").forEach((b) =>
         b.addEventListener("click", () => {
           this._view = b.dataset.view;
@@ -454,6 +481,12 @@
     .strip { display: grid; grid-template-columns: repeat(var(--epc-strip-n, 7), minmax(0, 1fr)); gap: 2px; margin-top: 8px; text-align: center; }
     .sday { font-size: 0.8rem; }
     .sday .wd { color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* full weekday names when they fit; else a smaller font, and on a narrow card (phone) the short form ("wo", "Do.",
+       "mer.") instead of a cut-off name. _fitStrip() picks the step by measuring, so it works for every language. */
+    .sday .wd .short { display: none; }
+    .strip.small .sday .wd { font-size: 0.7rem; }
+    .strip.short .sday .wd .long { display: none; }
+    .strip.short .sday .wd .short { display: inline; }
     .sday ha-icon { --mdc-icon-size: 22px; color: var(--state-icon-color, var(--primary-text-color)); }
     .sday .tt span { color: var(--secondary-text-color); }
     .sday .rc { color: ${COLORS.precipitation}; }

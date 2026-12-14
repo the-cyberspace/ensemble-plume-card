@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 (2026-12-14)
+
+- Fix: on a narrow card (for example a phone, 390 px wide) the weekday names in the day strip were cut off
+  ("woensd…"). The card now measures whether the names fit: it shows the full weekday name when there is room
+  (desktop), a smaller font when that is enough, and otherwise the short form of your language ("wo", "Mi", "Wed",
+  "mer."). The full name stays available as a tooltip. Checked in English, Dutch, German and French at 390 px and on
+  a desktop: no cut-off names.
+
 ## 0.2.0 (2026-12-14)
 
 - The card now has its own repository, so it can be installed from the Marketplace as a **Dashboard** and the
