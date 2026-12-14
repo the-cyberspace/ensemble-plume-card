@@ -1,0 +1,61 @@
+name: Live demo
+
+# Builds the live demo (demo/ + dist/ensemble-plume-card.js + sample data) and publishes it on GitHub Pages.
+# The sample data goes through the statistics code of the Ensemble plume integration (api.py and calc.py from
+# the-cyberspace/ha-ensemble-plume), so the demo shows exactly what the integration would hand to the card.
+# Runs when the card or the demo changes on main, weekly (the sample data starts on the build date), and by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "demo/**"
+      - "dist/**"
+      - "docs/images/icon-*.png"
+      - "scripts/build_demo.py"
+      - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Statistics code of the integration (public repository, read only)
+        uses: actions/checkout@v4
+        with:
+          repository: the-cyberspace/ha-ensemble-plume
+          path: _integration
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Material Design Icons (only the icons the demo uses are published)
+        run: |
+          npm pack @mdi/js@7.4.47 --silent --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/mdi-js-7.4.47.tgz -C "$RUNNER_TEMP"
+      - name: Build the demo site
+        run: python3 scripts/build_demo.py --integration _integration --mdi "$RUNNER_TEMP/package/mdi.js" --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

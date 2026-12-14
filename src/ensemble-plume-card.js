@@ -1,12 +1,13 @@
 /*
- * Ensemble plume card — bundled with the Ensemble plume integration.
+ * Ensemble plume card — dashboard card for the Ensemble plume integration
+ * (https://github.com/the-cyberspace/ha-ensemble-plume).
  * Draws the fan charts and the daily table from the attributes of the
- * "Plume updated" sensor. It makes no network requests of its own: the
- * integration fetches the data (Open-Meteo, CC BY 4.0) every 3 hours.
- * MIT licence. No third-party code.
+ * "Plume updated" sensor of that integration. It makes no network requests
+ * of its own: the integration fetches the data (Open-Meteo, CC BY 4.0) every
+ * 3 hours. MIT licence. No third-party code.
  */
 (() => {
-  const EPC_VERSION = "0.1.3";
+  const EPC_VERSION = "0.2.0";
   const TAG = "ensemble-plume-card";
   if (customElements.get(TAG)) return;
 
@@ -480,7 +481,7 @@
       name: tr(I18N[l] ? l : "en", "name"),
       description: tr(I18N[l] ? l : "en", "description"),
       preview: true,
-      documentationURL: "https://github.com/the-cyberspace/ha-ensemble-plume",
+      documentationURL: "https://github.com/the-cyberspace/ensemble-plume-card",
     });
   }
   console.info(`%c ENSEMBLE-PLUME-CARD %c ${EPC_VERSION} `, "color:#fff;background:#2f80ed;font-weight:700", "color:#2f80ed;background:#fff");

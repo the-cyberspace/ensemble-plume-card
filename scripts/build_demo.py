@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Build the live demo site (GitHub Pages) of the bundled card from the sources in this repository.
+"""Build the live demo site (GitHub Pages) of the card.
 
-Usage: python3 scripts/build_demo.py --mdi <path to @mdi/js/mdi.js> [--out _site]
+Usage: python3 scripts/build_demo.py --integration <checkout of ha-ensemble-plume> --mdi <path to @mdi/js/mdi.js>
+       [--out _site]
 
-The demo runs the real card (custom_components/ensemble_plume/frontend/ensemble-plume-card.js) with a fake ``hass``
-object. Its sensor is filled with SAMPLE DATA: a synthetic 51-member ensemble (seeded random numbers, not a
-forecast), starting today, that goes through the same statistics code as the integration (api.parse_ensemble and
-calc.summarize). The demo makes no requests to Open-Meteo or any other service.
+The demo runs the real card (dist/ensemble-plume-card.js) with a fake ``hass`` object. Its sensor is filled with
+SAMPLE DATA: a synthetic 51-member ensemble (seeded random numbers, not a forecast), starting today, that goes
+through the statistics code of the Ensemble plume integration (api.parse_ensemble and calc.summarize from a checkout
+of https://github.com/the-cyberspace/ha-ensemble-plume). The demo makes no requests to Open-Meteo or any other
+service.
 Serve the result locally with: python3 -m http.server -d _site
 """
 
@@ -26,9 +28,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-COMP = ROOT / "custom_components" / "ensemble_plume"
-CARD = COMP / "frontend" / "ensemble-plume-card.js"
+CARD = ROOT / "dist" / "ensemble-plume-card.js"
 DEMO = ROOT / "demo"
+ICONS = ROOT / "docs" / "images"
+COMP = ROOT / "_integration" / "custom_components" / "ensemble_plume"  # set from --integration in main()
 TZ = ZoneInfo("Europe/Amsterdam")
 LAT, LON = 52.09, 5.12  # public demo location: Utrecht city centre (rounded)
 MEMBERS, DAYS = 51, 15
@@ -167,10 +170,17 @@ def sample_answer(variables: tuple[str, ...], start: datetime) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--integration",
+        required=True,
+        help="checkout of the-cyberspace/ha-ensemble-plume (for api.py, calc.py and const.py)",
+    )
     ap.add_argument("--mdi", required=True, help="mdi.js from the @mdi/js npm package")
     ap.add_argument("--out", default=str(ROOT / "_site"))
     a = ap.parse_args()
     out = Path(a.out)
+    global COMP
+    COMP = Path(a.integration).resolve() / "custom_components" / "ensemble_plume"
 
     api, calc, const = load_sources()
     variables = tuple(api.BASE_VARIABLES) + tuple(api.DUNKELFLAUTE_VARIABLES)
@@ -207,9 +217,12 @@ def main() -> None:
     for f in ["index.html", "demo.js", "demo-kit.js", "demo.css"]:
         shutil.copy(DEMO / f, out / f)
     shutil.copy(CARD, out / CARD.name)
-    shutil.copy(COMP / "brand" / "icon.png", out / "icon-light.png")
-    shutil.copy(COMP / "brand" / "dark_icon.png", out / "icon-dark.png")
-    version = json.loads((COMP / "manifest.json").read_text())["version"]
+    shutil.copy(ICONS / "icon-light.png", out / "icon-light.png")
+    shutil.copy(ICONS / "icon-dark.png", out / "icon-dark.png")
+    version = re.search(
+        r'const EPC_VERSION = "([^"]+)";', CARD.read_text(encoding="utf-8")
+    ).group(1)
+    integration = json.loads((COMP / "manifest.json").read_text())["version"]
     html = (out / "index.html").read_text(encoding="utf-8")
     html = html.replace(
         '<span class="dk-ver" id="version"></span>',
@@ -267,7 +280,7 @@ def main() -> None:
     if fail:
         sys.exit("\n".join(fail))
     print(
-        f"demo {version}: {len(result.days)} days, {len(icons)} icons, dunkelflaute={result.dunkelflaute}, site in {out}"
+        f"demo {version} (statistics from integration {integration}): {len(result.days)} days, {len(icons)} icons, dunkelflaute={result.dunkelflaute}, site in {out}"
     )
 
 
