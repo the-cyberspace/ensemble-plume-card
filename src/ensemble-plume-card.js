@@ -7,7 +7,7 @@
  * 3 hours. MIT licence. No third-party code.
  */
 (() => {
-  const EPC_VERSION = "0.2.1";
+  const EPC_VERSION = "0.3.0";
   const TAG = "ensemble-plume-card";
   if (customElements.get(TAG)) return;
 
@@ -27,7 +27,7 @@
       snow: "Snow", storm: "Storm", thunder: "Thunder", slippery: "Slippery", sun: "Sun", spread: "Spread",
       chance: "chance", members: "{n} members", updated: "updated {t}", confident_until: "confident until {d}",
       data_by: "Weather data by Open-Meteo.com", ecmwf: "based on data and products of ECMWF", licence: "CC BY 4.0", derived: "statistics computed by Ensemble plume",
-      f_entity: "Plume sensor", f_title: "Title", f_view: "View", f_days: "Days to show", f_show_tabs: "Show view buttons",
+      f_entity: "Plume sensor", f_title: "Title", f_icon: "Icon", f_view: "View", f_days: "Days to show", f_show_tabs: "Show view buttons",
       f_show_strip: "Show day strip", f_language: "Language", auto: "Automatic", h: "h",
       err_config: "Invalid configuration.",
       err_entity: "The entity must be a sensor: the “Plume updated” sensor of the integration.",
@@ -47,7 +47,7 @@
       snow: "Sneeuw", storm: "Storm", thunder: "Onweer", slippery: "Gladheid", sun: "Zon", spread: "Spreiding",
       chance: "kans", members: "{n} leden", updated: "bijgewerkt {t}", confident_until: "zeker tot {d}",
       data_by: "Weergegevens van Open-Meteo.com", ecmwf: "gebaseerd op gegevens en producten van het ECMWF", licence: "CC BY 4.0", derived: "statistiek berekend door Ensemble plume",
-      f_entity: "Pluimsensor", f_title: "Titel", f_view: "Weergave", f_days: "Aantal dagen", f_show_tabs: "Weergaveknoppen tonen",
+      f_entity: "Pluimsensor", f_title: "Titel", f_icon: "Icoon", f_view: "Weergave", f_days: "Aantal dagen", f_show_tabs: "Weergaveknoppen tonen",
       f_show_strip: "Dagstrook tonen", f_language: "Taal", auto: "Automatisch", h: "u",
       err_config: "Ongeldige configuratie.",
       err_entity: "De entiteit moet een sensor zijn: de sensor “Pluim bijgewerkt” van de integratie.",
@@ -67,7 +67,7 @@
       snow: "Schnee", storm: "Sturm", thunder: "Gewitter", slippery: "Glätte", sun: "Sonne", spread: "Streuung",
       chance: "Wahrscheinlichkeit", members: "{n} Mitglieder", updated: "aktualisiert {t}", confident_until: "verlässlich bis {d}",
       data_by: "Wetterdaten von Open-Meteo.com", ecmwf: "basiert auf Daten und Produkten des EZMW (ECMWF)", licence: "CC BY 4.0", derived: "Statistik berechnet von Ensemble plume",
-      f_entity: "Sensor der Ensemble-Vorhersage", f_title: "Titel", f_view: "Ansicht", f_days: "Anzahl Tage", f_show_tabs: "Ansichtsschaltflächen anzeigen",
+      f_entity: "Sensor der Ensemble-Vorhersage", f_title: "Titel", f_icon: "Symbol", f_view: "Ansicht", f_days: "Anzahl Tage", f_show_tabs: "Ansichtsschaltflächen anzeigen",
       f_show_strip: "Tagesleiste anzeigen", f_language: "Sprache", auto: "Automatisch", h: "h",
       err_config: "Ungültige Konfiguration.",
       err_entity: "Die Entität muss ein Sensor sein: der Sensor „Ensemble-Vorhersage aktualisiert“ der Integration.",
@@ -87,7 +87,7 @@
       snow: "Neige", storm: "Tempête", thunder: "Orage", slippery: "Verglas", sun: "Soleil", spread: "Dispersion",
       chance: "probabilité", members: "{n} membres", updated: "mis à jour {t}", confident_until: "fiable jusqu'au {d}",
       data_by: "Données météo par Open-Meteo.com", ecmwf: "basé sur des données et produits du CEPMMT (ECMWF)", licence: "CC BY 4.0", derived: "statistiques calculées par Ensemble plume",
-      f_entity: "Capteur du panache", f_title: "Titre", f_view: "Vue", f_days: "Nombre de jours", f_show_tabs: "Afficher les boutons de vue",
+      f_entity: "Capteur du panache", f_title: "Titre", f_icon: "Icône", f_view: "Vue", f_days: "Nombre de jours", f_show_tabs: "Afficher les boutons de vue",
       f_show_strip: "Afficher le bandeau des jours", f_language: "Langue", auto: "Automatique", h: "h",
       err_config: "Configuration non valide.",
       err_entity: "L'entité doit être un capteur : le capteur « Panache mis à jour » de l'intégration.",
@@ -123,12 +123,15 @@
     return "mdi:weather-cloudy";
   };
 
+  // every view uses the card accent (STYLE.md); the old per-view variables still override it
   const COLORS = {
-    temperature: "var(--ensemble-plume-temperature-color, #e4572e)",
-    precipitation: "var(--ensemble-plume-precipitation-color, #2f80ed)",
-    gusts: "var(--ensemble-plume-gusts-color, #7b61ff)",
-    dunkelflaute: "var(--ensemble-plume-dunkelflaute-color, #6c757d)",
+    temperature: "var(--ensemble-plume-temperature-color, var(--tc-accent))",
+    precipitation: "var(--ensemble-plume-precipitation-color, var(--tc-accent))",
+    gusts: "var(--ensemble-plume-gusts-color, var(--tc-accent))",
+    dunkelflaute: "var(--ensemble-plume-dunkelflaute-color, var(--tc-accent))",
   };
+  // one state line (STYLE.md section 6): kind "", "warning" or "error"
+  const msg = (kind, icon, text) => `<div class="tc-msg${kind ? " " + kind : ""}" role="${kind ? "alert" : "status"}"><ha-icon icon="${icon}"></ha-icon><span>${esc(text)}</span></div>`;
   const UNITS = { temperature: "°C", precipitation: "mm / 6 h", gusts: "km/h" };
 
   const findPlumeEntity = (hass) => {
@@ -167,6 +170,7 @@
         schema: [
           { name: "entity", required: true, selector: { entity: { filter: { integration: "ensemble_plume", domain: "sensor", device_class: "timestamp" } } } },
           { name: "title", selector: { text: {} } },
+          { name: "icon", selector: { icon: {} } },
           {
             type: "grid", name: "", schema: [
               { name: "view", selector: { select: { mode: "dropdown", options: VIEWS.map((v) => ({ value: v, label: tr(ol, v) })) } } },
@@ -243,19 +247,25 @@
       const l = lang(hass, cfg);
       const id = this._entityId();
       const st = id ? hass.states[id] : undefined;
-      let body;
-      if (!id) body = `<div class="msg">${esc(tr(l, "no_entity"))}</div>`;
-      else if (!st) body = `<div class="msg">${esc(tr(l, "not_found", { e: id }))}</div>`;
-      else if (!Array.isArray(st.attributes.days) || !st.attributes.series) body = `<div class="msg">${esc(tr(l, "no_data"))}</div>`;
-      else body = this._content(st, l);
+      let body, sub = "";
+      if (!id) body = msg("", "mdi:cog-outline", tr(l, "no_entity"));
+      else if (!st) body = msg("warning", "mdi:alert-circle-outline", tr(l, "not_found", { e: id }));
+      else if (!Array.isArray(st.attributes.days) || !st.attributes.series) body = msg("", "mdi:information-outline", tr(l, "no_data"));
+      else {
+        body = this._content(st, l);
+        const updated = new Date(st.state);
+        sub = [
+          tr(l, "members", { n: st.attributes.members }),
+          isNaN(updated) ? "" : tr(l, "updated", { t: updated.toLocaleString(l, { weekday: "long", hour: "2-digit", minute: "2-digit" }) }),
+        ].filter(Boolean).join(" · ");
+      }
 
       const title = cfg.title !== undefined ? cfg.title : tr(l, "name");
+      const head = title === "" ? "" : `<div class="tc-head"><ha-icon class="tc-icon" icon="${esc(cfg.icon || "mdi:chart-bell-curve")}"></ha-icon>
+          <div class="tc-titles"><div class="tc-title">${esc(title)}</div>${sub ? `<div class="tc-sub">${esc(sub)}</div>` : ""}</div></div>`;
       this.shadowRoot.innerHTML = `
         <style>${EnsemblePlumeCard.styles}</style>
-        <ha-card>
-          ${title ? `<h1 class="card-header">${esc(title)}</h1>` : ""}
-          <div class="wrap">${body}</div>
-        </ha-card>`;
+        <ha-card>${head}${body}</ha-card>`;
       this._wire(st, l);
     }
 
@@ -266,8 +276,8 @@
       const view = this._view;
       let tabs = "";
       if (cfg.show_tabs) {
-        tabs = `<div class="tabs" role="tablist">${VIEWS.filter((v) => v !== "dunkelflaute" || a.dunkelflaute)
-          .map((v) => `<button role="tab" data-view="${v}" aria-selected="${v === view}" class="${v === view ? "on" : ""}">${esc(tr(l, v))}</button>`)
+        tabs = `<div class="tc-btns tabs" role="tablist">${VIEWS.filter((v) => v !== "dunkelflaute" || a.dunkelflaute)
+          .map((v) => `<button class="tc-btn" role="tab" data-view="${v}" aria-selected="${v === view}">${esc(tr(l, v))}</button>`)
           .join("")}</div>`;
       }
       let main;
@@ -275,19 +285,14 @@
       else if (view === "dunkelflaute") main = this._dunkelflaute(days, l, a);
       else main = this._fanChart(a.series[view], view, days, l);
       const strip = cfg.show_strip && view !== "days" ? this._strip(days.slice(0, 7), l) : "";
-      const updated = new Date(st.state);
-      const meta = [
-        tr(l, "members", { n: a.members }),
-        isNaN(updated) ? "" : tr(l, "updated", { t: updated.toLocaleString(l, { weekday: "long", hour: "2-digit", minute: "2-digit" }) }),
-      ].filter(Boolean).join(" · ");
-      const credit = `<div class="credit"><a href="${esc(a.attribution_url || "https://open-meteo.com/")}" target="_blank" rel="noopener">${esc(tr(l, "data_by"))}</a>
+      const credit = `<div class="tc-foot"><span><a href="${esc(a.attribution_url || "https://open-meteo.com/")}" target="_blank" rel="noopener">${esc(tr(l, "data_by"))}</a>
         · <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">${esc(tr(l, "ecmwf"))}</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">${esc(tr(l, "licence"))}</a>
-        · ${esc(tr(l, "derived"))}</div>`;
-      return `${tabs}${main}${strip}<div class="meta">${esc(meta)}</div>${credit}`;
+        · ${esc(tr(l, "derived"))}</span></div>`;
+      return `${tabs}${main}${strip}${credit}`;
     }
 
     _fanChart(s, view, days, l) {
-      if (!s || !Array.isArray(s.p50)) return `<div class="msg">${esc(tr(l, "no_data"))}</div>`;
+      if (!s || !Array.isArray(s.p50)) return msg("", "mdi:information-outline", tr(l, "no_data"));
       const W = 600, H = 230, L = 40, R = 8, T = 10, B = 26;
       const stepMs = s.step_h * 3600000;
       const lastDay = days.length ? days[days.length - 1].date : null;
@@ -299,7 +304,7 @@
       }
       const idx = [];
       for (let i = 0; i < end; i++) if (s.p50[i] !== null && s.p05[i] !== null) idx.push(i);
-      if (idx.length < 2) return `<div class="msg">${esc(tr(l, "no_data"))}</div>`;
+      if (idx.length < 2) return msg("", "mdi:information-outline", tr(l, "no_data"));
       const t0 = s.start * 1000, t1 = t0 + (end - 1) * stepMs;
       let lo = Infinity, hi = -Infinity;
       for (const i of idx) { lo = Math.min(lo, s.p05[i]); hi = Math.max(hi, s.p95[i]); }
@@ -314,9 +319,9 @@
       const color = COLORS[view];
       let grid = "";
       for (let v = lo; v <= hi + 1e-9; v += step) {
-        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 4}" y="${y(v) + 4}" class="ylab">${+v.toFixed(1)}</text>`;
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="tc-grid"/><text x="${L - 4}" y="${y(v) + 4}" class="ylab">${+v.toFixed(1)}</text>`;
       }
-      if (view === "temperature" && lo < 0 && hi > 0) grid += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" class="zero"/>`;
+      if (view === "temperature" && lo < 0 && hi > 0) grid += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" class="tc-mark"/>`;
       // day boundaries (local midnight) with date labels
       const first = new Date(t0); first.setHours(24, 0, 0, 0);
       const n = Math.round((t1 - first.getTime()) / 86400000) + 1;
@@ -332,19 +337,20 @@
         }
       }
       this._chart = { s, idx, x, y, t0, stepMs, W, H, T, B, view, l };
-      return `<div class="chart">
+      return `<div class="tc-chart">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr(l, view))}: ${esc(tr(l, "median"))}, ${esc(tr(l, "band50"))}, ${esc(tr(l, "band90"))}">
           ${grid}
-          <polygon points="${band("p05", "p95")}" fill="${color}" opacity="0.18"/>
-          <polygon points="${band("p25", "p75")}" fill="${color}" opacity="0.35"/>
-          <polyline points="${idx.map((i) => pt(i, "p50")).join(" ")}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="${band("p05", "p95")}" style="fill:${color}" opacity="0.18"/>
+          <polygon points="${band("p25", "p75")}" style="fill:${color}" opacity="0.35"/>
+          <polyline points="${idx.map((i) => pt(i, "p50")).join(" ")}" class="tc-line" style="stroke:${color}"/>
           <g class="hover"></g>
           <text x="${L + 4}" y="${T + 12}" class="unit">${UNITS[view]}</text>
         </svg>
-        <div class="legend"><span><i style="background:${color}" class="line"></i>${esc(tr(l, "median"))}</span>
-          <span><i style="background:${color};opacity:.55"></i>${esc(tr(l, "band50"))}</span>
-          <span><i style="background:${color};opacity:.25"></i>${esc(tr(l, "band90"))}</span></div>
-        <div class="tip" hidden></div>
+        <div class="tc-tip tip" hidden></div>
+      </div>
+      <div class="tc-legend"><span><i class="line" style="border-color:${color}"></i>${esc(tr(l, "median"))}</span>
+          <span><i style="background:color-mix(in srgb, ${color} 35%, transparent)"></i>${esc(tr(l, "band50"))}</span>
+          <span><i style="background:color-mix(in srgb, ${color} 18%, transparent)"></i>${esc(tr(l, "band90"))}</span>
       </div>`;
     }
 
@@ -375,21 +381,21 @@
     }
 
     _dunkelflaute(days, l, a) {
-      if (!a.dunkelflaute) return `<div class="msg">${esc(tr(l, "df_off"))}</div>`;
+      if (!a.dunkelflaute) return msg("", "mdi:information-outline", tr(l, "df_off"));
       const W = 600, H = 200, L = 40, R = 8, T = 10, B = 26;
       const bw = (W - L - R) / Math.max(days.length, 1);
       const y = (v) => T + (1 - v / 100) * (H - T - B);
       const thr = Number(a.dunkelflaute_threshold) || 50;
       let g = "";
-      for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 4}" y="${y(v) + 4}" class="ylab">${v}%</text>`;
+      for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="tc-grid"/><text x="${L - 4}" y="${y(v) + 4}" class="ylab">${v}%</text>`;
       days.forEach((d, i) => {
         const v = d.df_chance ?? 0;
         const x0 = L + i * bw + bw * 0.15;
-        g += `<rect x="${x0}" y="${y(v)}" width="${bw * 0.7}" height="${y(0) - y(v)}" rx="2" fill="${COLORS.dunkelflaute}" opacity="${v >= thr ? 1 : 0.45}"><title>${esc(this._fmtDay(d.date, { weekday: "long" }))}: ${v}%</title></rect>`;
+        g += `<rect x="${x0}" y="${y(v)}" width="${bw * 0.7}" height="${y(0) - y(v)}" rx="2" style="fill:${COLORS.dunkelflaute}" opacity="${v >= thr ? 1 : 0.45}"><title>${esc(this._fmtDay(d.date, { weekday: "long" }))}: ${v}%</title></rect>`;
         g += `<text x="${L + i * bw + bw / 2}" y="${H - 8}" class="xlab">${esc(this._fmtDay(d.date, { day: "numeric", month: "short" }))}</text>`;
       });
       g += `<line x1="${L}" x2="${W - R}" y1="${y(thr)}" y2="${y(thr)}" class="thr"/><text x="${W - R - 2}" y="${y(thr) - 4}" class="thrlab">${esc(tr(l, "threshold"))} ${thr}%</text>`;
-      return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr(l, "dunkelflaute"))}">${g}</svg></div>
+      return `<div class="tc-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr(l, "dunkelflaute"))}">${g}</svg></div>
         <div class="note">${esc(tr(l, "df_note"))}</div>`;
     }
 
@@ -422,13 +428,13 @@
         if (this._ro) this._ro.observe(strip);
         this._fitStrip(strip);
       }
-      root.querySelectorAll(".tabs button").forEach((b) =>
+      root.querySelectorAll(".tabs .tc-btn").forEach((b) =>
         b.addEventListener("click", () => {
           this._view = b.dataset.view;
           this._render();
         })
       );
-      const svg = root.querySelector(".chart svg");
+      const svg = root.querySelector(".tc-chart svg");
       const c = this._chart;
       if (!svg || !c || this._view === "days" || this._view === "dunkelflaute") return;
       const tip = root.querySelector(".tip");
@@ -443,7 +449,7 @@
         }
         const t = new Date(c.t0 + best * c.stepMs);
         const xx = c.x(t.getTime());
-        layer.innerHTML = `<line x1="${xx}" x2="${xx}" y1="${c.T}" y2="${c.H - c.B}" class="cursor"/><circle cx="${xx}" cy="${c.y(c.s.p50[best])}" r="3.5" fill="${COLORS[c.view]}"/>`;
+        layer.innerHTML = `<line x1="${xx}" x2="${xx}" y1="${c.T}" y2="${c.H - c.B}" class="tc-cursor"/><circle cx="${xx}" cy="${c.y(c.s.p50[best])}" r="4" style="fill:${COLORS[c.view]}" class="dot"/>`;
         const u = UNITS[c.view];
         tip.hidden = false;
         tip.textContent = `${t.toLocaleString(l, { weekday: "long", hour: "2-digit", minute: "2-digit" })}: ${c.s.p50[best]} ${u} (${c.s.p05[best]}–${c.s.p95[best]})`;
@@ -454,55 +460,72 @@
   }
 
   EnsemblePlumeCard.styles = `
-    :host { display: block; }
-    ha-card { height: 100%; box-sizing: border-box; overflow: hidden; }
-    .card-header { margin: 0; padding: 12px 16px 0; font-size: var(--ha-card-header-font-size, 1.25rem); font-weight: var(--ha-font-weight-normal, 400); color: var(--ha-card-header-color, var(--primary-text-color)); }
-    .wrap { padding: 8px 16px 12px; }
-    .msg { padding: 16px 0; color: var(--secondary-text-color); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .tabs button { font: inherit; font-size: 0.85rem; border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); border-radius: 16px; padding: 3px 10px; cursor: pointer; }
-    .tabs button.on { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-    .tabs button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-    .chart { position: relative; }
-    svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
-    .grid { stroke: var(--divider-color); stroke-width: 1; }
+    :host { display: block; --tc-accent: var(--ensemble-plume-accent-color, light-dark(#7A5C80, #C2A7C7)); }
+    /* tc-style 1: shared card style, see STYLE.md (keep identical in every card) */
+    ha-card { box-sizing: border-box; height: 100%; overflow: hidden; padding: var(--ha-space-4, 16px); display: flex; flex-direction: column; gap: var(--ha-space-3, 12px); }
+    .tc-head { display: flex; align-items: center; gap: var(--ha-space-3, 12px); min-width: 0; flex-wrap: wrap; }
+    .tc-icon { flex: none; width: 36px; height: 36px; border-radius: var(--ha-border-radius-pill, 9999px); display: inline-flex; align-items: center; justify-content: center; color: var(--tc-accent); background: color-mix(in srgb, var(--tc-accent) 20%, transparent); --mdc-icon-size: 24px; }
+    .tc-titles { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; }
+    .tc-title { font-size: var(--ha-font-size-l, 16px); font-weight: var(--ha-font-weight-medium, 500); line-height: var(--ha-line-height-condensed, 1.2); color: var(--primary-text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-sub { font-size: var(--ha-font-size-s, 12px); line-height: var(--ha-line-height-condensed, 1.2); color: var(--secondary-text-color); margin-top: 2px; overflow-wrap: anywhere; }
+    .tc-aside { display: flex; align-items: center; gap: var(--ha-space-2, 8px); flex-wrap: wrap; margin-left: auto; }
+    .tc-msg { display: flex; align-items: center; gap: var(--ha-space-2, 8px); padding: var(--ha-space-2, 8px) 0; font-size: var(--ha-font-size-m, 14px); line-height: var(--ha-line-height-normal, 1.6); color: var(--secondary-text-color); }
+    .tc-msg > ha-icon { flex: none; --mdc-icon-size: 24px; color: var(--secondary-text-color); }
+    .tc-msg.warning > ha-icon { color: var(--warning-color, #ffa600); }
+    .tc-msg.error > ha-icon { color: var(--error-color, #db4437); }
+    .tc-msg > ha-spinner { flex: none; --ha-spinner-indicator-color: var(--tc-accent); }
+    .tc-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; min-width: 32px; box-sizing: border-box; padding: 0 12px; border-radius: var(--ha-border-radius-pill, 9999px); border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); font: inherit; font-size: var(--ha-font-size-s, 12px); cursor: pointer; }
+    .tc-btn[aria-pressed="true"], .tc-btn[aria-selected="true"] { background: color-mix(in srgb, var(--tc-accent) 20%, transparent); border-color: color-mix(in srgb, var(--tc-accent) 60%, transparent); }
+    .tc-btn > ha-icon { --mdc-icon-size: 18px; pointer-events: none; }
+    :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 2px; }
+    .tc-chart { position: relative; }
+    .tc-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .tc-chart svg text { font-family: inherit; font-size: 11px; fill: var(--secondary-text-color); }
+    .tc-grid { stroke: var(--divider-color); stroke-width: 1; }
+    .tc-mark { stroke: var(--secondary-text-color); stroke-width: 1; stroke-dasharray: 4 3; }
+    .tc-line { fill: none; stroke: var(--tc-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .tc-line.forecast { stroke-dasharray: 6 4; }
+    .tc-cursor { stroke: var(--secondary-text-color); stroke-width: 1; }
+    .tc-tip { font-size: var(--ha-font-size-s, 12px); padding: 4px 8px; border-radius: var(--ha-border-radius-md, 8px); background: var(--card-background-color, #fff); color: var(--primary-text-color); border: 1px solid var(--divider-color); white-space: nowrap; pointer-events: none; }
+    .tc-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
+    .tc-legend i { display: inline-block; width: 16px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--tc-accent); }
+    .tc-legend i.line { height: 0; border-radius: 0; background: none; border-top: 2px solid var(--tc-accent); }
+    .tc-legend i.dash { border-top-style: dashed; }
+    .tc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px var(--ha-space-2, 8px); font-size: var(--ha-font-size-xs, 10px); line-height: 1.4; color: var(--secondary-text-color); }
+    .tc-foot a, .tc-foot button { color: inherit; font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); background: none; border: 0; padding: 0; cursor: pointer; }
+    /* tc-style 1 end */
     .vgrid { stroke: var(--divider-color); stroke-width: 1; stroke-dasharray: 2 4; }
-    .zero { stroke: var(--secondary-text-color); stroke-width: 1; stroke-dasharray: 4 3; }
-    .cursor { stroke: var(--secondary-text-color); stroke-width: 1; }
     .thr { stroke: var(--error-color, #db4437); stroke-width: 1.2; stroke-dasharray: 5 3; }
-    .thrlab { fill: var(--error-color, #db4437); font-size: 11px; text-anchor: end; }
-    .ylab { fill: var(--secondary-text-color); font-size: 11px; text-anchor: end; }
-    .xlab { fill: var(--secondary-text-color); font-size: 11px; text-anchor: middle; }
-    .unit { fill: var(--secondary-text-color); font-size: 11px; }
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--secondary-text-color); margin-top: 2px; }
-    .legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
-    .legend i.line { height: 3px; }
-    .tip { font-size: 0.8rem; color: var(--primary-text-color); margin-top: 2px; min-height: 1em; }
-    .strip { display: grid; grid-template-columns: repeat(var(--epc-strip-n, 7), minmax(0, 1fr)); gap: 2px; margin-top: 8px; text-align: center; }
-    .sday { font-size: 0.8rem; }
+    .tc-chart svg text.thrlab { fill: var(--error-color, #db4437); text-anchor: end; }
+    .ylab { text-anchor: end; }
+    .xlab { text-anchor: middle; }
+    .tc-chart svg { touch-action: pan-y; }
+    .dot { stroke: var(--card-background-color, #fff); stroke-width: 2; }
+    .tip { position: absolute; top: 0; right: 0; }
+    .tc-legend { margin-top: calc(-1 * var(--ha-space-2, 8px)); }
+    .strip { display: grid; grid-template-columns: repeat(var(--epc-strip-n, 7), minmax(0, 1fr)); gap: 2px; text-align: center; }
+    .sday { font-size: var(--ha-font-size-s, 12px); }
     .sday .wd { color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* full weekday names when they fit; else a smaller font, and on a narrow card (phone) the short form ("wo", "Do.",
        "mer.") instead of a cut-off name. _fitStrip() picks the step by measuring, so it works for every language. */
     .sday .wd .short { display: none; }
-    .strip.small .sday .wd { font-size: 0.7rem; }
+    .strip.small .sday .wd { font-size: var(--ha-font-size-xs, 10px); }
     .strip.short .sday .wd .long { display: none; }
     .strip.short .sday .wd .short { display: inline; }
     .sday ha-icon { --mdc-icon-size: 22px; color: var(--state-icon-color, var(--primary-text-color)); }
+    .sday .tt { font-variant-numeric: tabular-nums; }
     .sday .tt span { color: var(--secondary-text-color); }
-    .sday .rc { color: ${COLORS.precipitation}; }
+    .sday .rc { color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
     .table { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--ha-font-size-s, 12px); font-variant-numeric: tabular-nums; }
     th, td { padding: 3px 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--divider-color); }
     th[scope="row"] { text-align: left; font-weight: var(--ha-font-weight-medium, 500); }
     thead th { color: var(--secondary-text-color); font-weight: var(--ha-font-weight-medium, 500); }
     td ha-icon { --mdc-icon-size: 18px; }
     td.mid { color: var(--warning-color, #ffa600); }
     td.hi { color: var(--error-color, #db4437); font-weight: var(--ha-font-weight-medium, 500); }
-    small { color: var(--secondary-text-color); }
-    .meta, .note { font-size: 0.75rem; color: var(--secondary-text-color); margin-top: 6px; }
-    .credit { font-size: 0.7rem; color: var(--secondary-text-color); margin-top: 4px; }
-    .credit a { color: var(--primary-color); }
-    .credit a:focus-visible { outline: 2px solid var(--primary-color); }
+    .note { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
   `;
 
   customElements.define(TAG, EnsemblePlumeCard);
@@ -517,5 +540,5 @@
       documentationURL: "https://github.com/the-cyberspace/ensemble-plume-card",
     });
   }
-  console.info(`%c ENSEMBLE-PLUME-CARD %c ${EPC_VERSION} `, "color:#fff;background:#2f80ed;font-weight:700", "color:#2f80ed;background:#fff");
+  console.info(`%c ENSEMBLE-PLUME-CARD %c ${EPC_VERSION} `, "color:#fff;background:#7A5C80;font-weight:700", "color:#7A5C80;background:#fff");
 })();

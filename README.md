@@ -20,7 +20,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/temperature-and-gusts-dark.png">
-  <img alt="Ensemble plume card for a public demo location (Utrecht city centre): temperature and wind gusts as a median line with the 50 % and 90 % bands for 10 days, with a day strip" src="docs/images/temperature-and-gusts-light.png">
+  <img alt="Ensemble plume card for a public demo location (Utrecht city centre): temperature and wind gusts as a median line with the 50 % and 90 % bands for 10 days, with a day strip, in the shared card style" src="docs/images/temperature-and-gusts-light.png">
 </picture>
 
 > **Try it live in your browser (no install required):** the [live demo](https://the-cyberspace.github.io/ensemble-plume-card/)
@@ -75,6 +75,11 @@ longer does: install the card as above. Your dashboards keep working unchanged, 
 
 ## Configuration
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
+  <img alt="The visual card editor in Home Assistant: plume sensor, title, icon, view, days and the display switches, with a live preview" src="docs/images/card-editor-light.png" width="720">
+</picture>
+
 The card appears in **Add card** as **Ensemble plume**. Pick the **Plume updated** sensor; the rest is optional.
 
 ```yaml
@@ -95,11 +100,11 @@ language: nl             # en, nl, de, fr; default: your Home Assistant language
 | `days` | `10` | Number of days to show, 1–15 (the integration fetches up to 15). |
 | `show_tabs` | `true` | Buttons to switch between the views. The Dunkelflaute button only appears when that option of the integration is on. |
 | `show_strip` | `true` | Day strip under the charts. |
-| `title` | the card name in your language | Card title. Use `""` to hide it. |
+| `title` | the card name in your language | Card title. Use `""` to hide the header row. |
+| `icon` | `mdi:chart-bell-curve` | Icon in the header. |
 | `language` | Home Assistant language | `en`, `nl`, `de` or `fr`. |
 
-Colours follow your theme. Override them with `--ensemble-plume-temperature-color`,
-`--ensemble-plume-precipitation-color`, `--ensemble-plume-gusts-color` and `--ensemble-plume-dunkelflaute-color`.
+Colours follow your theme; see [Look and theming](#look-and-theming).
 The credit line ("Weather data by Open-Meteo.com", licence link) is required by the data licence; keep it visible,
 also in screenshots.
 
@@ -140,6 +145,21 @@ and `spread` (°C, 10–90 % range of the maximum temperature). With the Dunkelf
 few members have data).
 
 The integration keeps `days` and `series` out of the recorder, so these large attributes do not fill your database.
+
+## Look and theming
+
+The card follows the shared [card style](STYLE.md) of the cards of the-cyberspace: a standard Home Assistant card
+with only theme variables, so it works in every theme, light and dark. It has a header row with an icon, the same
+spacing and the same loading, error and empty states as the other cards, and one muted accent colour
+(`#7A5C80` in light mode, `#C2A7C7` in dark mode). Change the accent in your theme:
+
+```yaml
+my-theme:
+  ensemble-plume-accent-color: "#2E7D32"
+```
+
+The variables of version 0.2 (`--ensemble-plume-temperature-color`, `--ensemble-plume-precipitation-color`,
+`--ensemble-plume-gusts-color`, `--ensemble-plume-dunkelflaute-color`) still work and override the accent for one view.
 
 ## Languages
 

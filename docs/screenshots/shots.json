@@ -1,0 +1,62 @@
+{
+  "resources": [
+    {
+      "url": "/local/ensemble-plume-card.js",
+      "type": "module"
+    }
+  ],
+  "states_from": "docs/screenshots/demo_states.py",
+  "shots": [
+    {
+      "name": "temperature-and-gusts",
+      "wait": 6,
+      "columns": 2,
+      "cards": [
+        {
+          "type": "custom:ensemble-plume-card",
+          "entity": "sensor.demo_plume_updated",
+          "title": "Utrecht (sample data)",
+          "view": "temperature",
+          "days": 10
+        },
+        {
+          "type": "custom:ensemble-plume-card",
+          "entity": "sensor.demo_plume_updated",
+          "title": "Utrecht (sample data)",
+          "view": "gusts",
+          "days": 10
+        }
+      ]
+    },
+    {
+      "name": "days-table",
+      "wait": 6,
+      "columns": 1,
+      "cards": [
+        {
+          "type": "custom:ensemble-plume-card",
+          "entity": "sensor.demo_plume_updated",
+          "title": "Utrecht (sample data)",
+          "view": "days",
+          "days": 15,
+          "show_tabs": false
+        }
+      ]
+    },
+    {
+      "name": "card-editor",
+      "kind": "editor",
+      "wait": 8,
+      "height": 1100,
+      "card": {
+        "type": "custom:ensemble-plume-card",
+        "entity": "sensor.demo_plume_updated",
+        "title": "Utrecht (sample data)",
+        "view": "temperature",
+        "days": 10,
+        "show_tabs": true,
+        "show_strip": true
+      }
+    }
+  ]
+}
