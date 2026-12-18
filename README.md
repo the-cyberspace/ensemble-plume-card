@@ -23,6 +23,17 @@
   <img alt="Ensemble plume card for a public demo location (Utrecht city centre): temperature and wind gusts as a median line with the 50 % and 90 % bands for 10 days, with a day strip, in the shared card style" src="docs/images/temperature-and-gusts-light.png">
 </picture>
 
+*Example dashboard: temperature and wind gusts for a public demo location (Utrecht city centre) as a median line
+with the 50 % and 90 % bands for 10 days, with a day strip. Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0.*
+
+**See it in action.** Screenshot from a clean Home Assistant 2026.12 test instance, with a public demo location:
+the visual card editor with a live preview. The card appears in **Add card** as **Ensemble plume**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
+  <img alt="The visual card editor in Home Assistant: plume sensor, title, icon, view, days and the display switches, with a live preview" src="docs/images/card-editor-light.png" width="560">
+</picture>
+
 > **Try it live in your browser (no install required):** the [live demo](https://the-cyberspace.github.io/ensemble-plume-card/)
 > runs the real card with synthetic sample data (not a forecast), in light and dark mode, with a simple card editor.
 
@@ -74,11 +85,6 @@ longer does: install the card as above. Your dashboards keep working unchanged, 
 `custom:ensemble-plume-card`. The integration shows a repair message once after the update as a reminder.
 
 ## Configuration
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/card-editor-dark.png">
-  <img alt="The visual card editor in Home Assistant: plume sensor, title, icon, view, days and the display switches, with a live preview" src="docs/images/card-editor-light.png" width="720">
-</picture>
 
 The card appears in **Add card** as **Ensemble plume**. Pick the **Plume updated** sensor; the rest is optional.
 
