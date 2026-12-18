@@ -74,7 +74,7 @@ The card needs the **Ensemble plume integration** (version 0.2.0 or later): inst
    so browsers load the new file:
 
 ```yaml
-url: /local/ensemble-plume-card.js?v=0.2.0
+url: /local/ensemble-plume-card.js?v=0.3.1
 type: module
 ```
 

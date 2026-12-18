@@ -7,7 +7,7 @@
  * 3 hours. MIT licence. No third-party code.
  */
 (() => {
-  const EPC_VERSION = "0.3.0";
+  const EPC_VERSION = "0.3.1";
   const TAG = "ensemble-plume-card";
   if (customElements.get(TAG)) return;
 
