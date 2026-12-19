@@ -4,9 +4,17 @@ name: Live demo
 # The sample data goes through the statistics code of the Ensemble plume integration (api.py and calc.py from
 # the-cyberspace/ha-ensemble-plume), so the demo shows exactly what the integration would hand to the card.
 # Runs when the card or the demo changes on main, weekly (the sample data starts on the build date), and by hand.
+# Pull requests only build the demo (no publish), so action updates are tested before they reach main.
 on:
   push:
     branches: [main]
+    paths:
+      - "demo/**"
+      - "dist/**"
+      - "docs/images/icon-*.png"
+      - "scripts/build_demo.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
     paths:
       - "demo/**"
       - "dist/**"
@@ -23,7 +31,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -51,11 +59,11 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.event_name != 'pull_request' && !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
