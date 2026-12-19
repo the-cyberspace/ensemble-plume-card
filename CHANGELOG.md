@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The 20–49 % and 50 %+ cells in the table are mixed with the text colour, so the numbers have enough contrast
+  (at least 4.5:1) in the default light and dark theme.
+- Live demo only: the cards keep their place while the demo loads, so the page no longer jumps (layout shift).
+
 ## 0.3.1 (2026-12-18)
 
 - Documentation only (the card itself only gets the new version number): the README follows the same layout as the

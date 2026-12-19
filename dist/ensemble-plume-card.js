@@ -523,8 +523,9 @@
     th[scope="row"] { text-align: left; font-weight: var(--ha-font-weight-medium, 500); }
     thead th { color: var(--secondary-text-color); font-weight: var(--ha-font-weight-medium, 500); }
     td ha-icon { --mdc-icon-size: 18px; }
-    td.mid { color: var(--warning-color, #ffa600); }
-    td.hi { color: var(--error-color, #db4437); font-weight: var(--ha-font-weight-medium, 500); }
+    /* mixed with the text colour, so the numbers keep at least 4.5:1 contrast on the card in light and dark mode */
+    td.mid { color: color-mix(in srgb, var(--warning-color, #ffa600) 50%, var(--primary-text-color)); }
+    td.hi { color: color-mix(in srgb, var(--error-color, #db4437) 70%, var(--primary-text-color)); font-weight: var(--ha-font-weight-medium, 500); }
     .note { font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color); }
   `;
 
