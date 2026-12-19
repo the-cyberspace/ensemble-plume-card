@@ -185,7 +185,7 @@ one:
    changed placeholders.
 4. Open a pull request. Please follow the wording Home Assistant uses in your language.
 
-## Demo and development
+## Development
 
 The [live demo](https://the-cyberspace.github.io/ensemble-plume-card/) runs the card outside Home Assistant, with a
 small fake `hass` object. Its sensor holds synthetic sample data (a seeded random 51-member ensemble, not a
