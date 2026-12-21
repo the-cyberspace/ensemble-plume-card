@@ -5,7 +5,7 @@
   <img src="docs/images/icon-light.png" alt="Ensemble plume card icon: a fan of forecast lines inside a card frame" width="96">
 </picture>
 
-[![Moved to ha-ensemble-plume](https://img.shields.io/badge/moved%20to-ha--ensemble--plume-lightgrey)](https://github.com/the-cyberspace/ha-ensemble-plume)
+[![Marketplace: moved to ha-ensemble-plume](https://img.shields.io/badge/Marketplace-moved%20to%20ha--ensemble--plume-lightgrey)](https://github.com/the-cyberspace/ha-ensemble-plume)
 [![Latest release](https://img.shields.io/github/v/release/the-cyberspace/ensemble-plume-card?label=release)](https://github.com/the-cyberspace/ensemble-plume-card/releases/latest)
 [![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Fensemble-plume-card%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/ensemble-plume-card/blob/main/hacs.json)
 [![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/ensemble-plume-card/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/ensemble-plume-card/actions/workflows/validate.yml)
