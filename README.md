@@ -5,8 +5,7 @@
   <img src="docs/images/icon-light.png" alt="Ensemble plume card icon: a fan of forecast lines inside a card frame" width="96">
 </picture>
 
-<!-- Marketplace badge: change it to [![Marketplace: available](https://img.shields.io/badge/Marketplace-available-41BDF5)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=the-cyberspace&repository=ensemble-plume-card&category=plugin) once hacs/default pull request 16392 is merged. -->
-[![Marketplace: pending approval](https://img.shields.io/badge/Marketplace-pending%20approval-orange)](https://github.com/hacs/default/pull/16392)
+[![Moved to ha-ensemble-plume](https://img.shields.io/badge/moved%20to-ha--ensemble--plume-lightgrey)](https://github.com/the-cyberspace/ha-ensemble-plume)
 [![Latest release](https://img.shields.io/github/v/release/the-cyberspace/ensemble-plume-card?label=release)](https://github.com/the-cyberspace/ensemble-plume-card/releases/latest)
 [![Minimum Home Assistant version (from hacs.json)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthe-cyberspace%2Fensemble-plume-card%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5%20&color=41BDF5&logo=homeassistant&logoColor=white)](https://github.com/the-cyberspace/ensemble-plume-card/blob/main/hacs.json)
 [![Validate workflow status](https://img.shields.io/github/actions/workflow/status/the-cyberspace/ensemble-plume-card/validate.yml?branch=main&label=validate)](https://github.com/the-cyberspace/ensemble-plume-card/actions/workflows/validate.yml)
@@ -17,6 +16,14 @@
 [![Downloads of all releases](https://img.shields.io/github/downloads/the-cyberspace/ensemble-plume-card/total?label=downloads)](https://github.com/the-cyberspace/ensemble-plume-card/releases)
 [![Last commit](https://img.shields.io/github/last-commit/the-cyberspace/ensemble-plume-card?label=last%20commit)](https://github.com/the-cyberspace/ensemble-plume-card/commits/main)
 [![Open issues](https://img.shields.io/github/issues/the-cyberspace/ensemble-plume-card?label=open%20issues)](https://github.com/the-cyberspace/ensemble-plume-card/issues)
+
+> [!IMPORTANT]
+> **This card has moved into the [Ensemble plume integration](https://github.com/the-cyberspace/ha-ensemble-plume).**
+> Since [ha-ensemble-plume v0.3.0](https://github.com/the-cyberspace/ha-ensemble-plume/releases/tag/v0.3.0) the
+> integration ships the card itself and adds it as a dashboard resource, so one install gives you both. This
+> repository is archived and gets no more updates. If you installed this card separately, you can remove it in the
+> Marketplace after updating the integration; your dashboards keep working (`type: custom:ensemble-plume-card`).
+> The [live demo](https://the-cyberspace.github.io/ensemble-plume-card/) stays online.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/temperature-and-gusts-dark.png">
